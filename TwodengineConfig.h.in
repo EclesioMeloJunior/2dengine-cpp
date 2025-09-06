@@ -1,3 +1,6 @@
+#pragma once
+
 // the configured options and settings for Tutorial
 #define Twodengine_VERSION_MAJOR @Twodengine_VERSION_MAJOR@
 #define Twodengine_VERSION_MINOR @Twodengine_VERSION_MINOR@
+#define Twodengine_ASSETS_BASE_PATH "@ASSETS_BASE_PATH@"

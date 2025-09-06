@@ -1,8 +1,12 @@
 #include <iostream>
 #include <SDL.h>
 #include <SDL_image.h>
+#include <glm/glm.hpp>
+#include <spdlog/spdlog.h>
 
 #include "Game.h"
+#include "ECS.h"
+#include "TwodengineConfig.h"
 
 Game::Game() {
     isRunning = false;
@@ -12,7 +16,7 @@ Game::~Game() {}
 
 void Game::Initialize() {
     if (SDL_Init(SDL_INIT_EVERYTHING) != 0) {
-        std::cerr << "Error initializing SDL." << std::endl;
+        spdlog::error("Error initializing SDL.");
         return;
     }
 
@@ -30,24 +34,37 @@ void Game::Initialize() {
         SDL_WINDOW_BORDERLESS
     );
     if (!window) {
-        std::cerr << "Error creating window." << std::endl;
+        spdlog::error("Error creating window.");
         return;
     }
 
     rd = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
     if (!rd) {
-        std::cerr << "Error creating renderer." << std::endl;
+        spdlog::error("Error creating renderer.");
         return;
     }
 
     SDL_SetWindowFullscreen(window, SDL_WINDOW_FULLSCREEN);
 
     isRunning = true;
-    std::cout << "Game initialized." << std::endl;
+    spdlog::info("Game initialized.");
 }
 
 void Game::Setup() {
     
+}
+
+void Game::Update() {
+    int timeToWait = MILLISECONDS_PER_FRAME - (SDL_GetTicks() - prevTicksFrame);
+    if (timeToWait > 0 && timeToWait <= MILLISECONDS_PER_FRAME) {
+        SDL_Delay(timeToWait);
+    }
+
+    double deltaTime = (SDL_GetTicks() - prevTicksFrame) / 1000.0f;
+    
+    prevTicksFrame = SDL_GetTicks();
+    
+
 }
 
 void Game::Run() {
@@ -67,7 +84,9 @@ void Game::ProcessInput() {
                 isRunning = false;
                 break;
             case SDL_KEYDOWN:
-                std::cout << "Key pressed: " << evt.key.keysym.sym << " " << SDLK_ESCAPE << std::endl;
+                std::string pressedLog = std::string("key pressed: ") + std::to_string(evt.key.keysym.sym);
+                spdlog::info(pressedLog);
+
                 if (evt.key.keysym.sym == SDLK_ESCAPE) {
                     isRunning = false;
                 }
@@ -75,20 +94,13 @@ void Game::ProcessInput() {
         }
     }
 }
-    
-void Game::Update() {}
 
 void Game::Render() {
     SDL_SetRenderDrawColor(rd, 21, 21, 21, 255);
-    
     if (SDL_RenderClear(rd) != 0) {
-        std::cerr << "Error clearing renderer." << std::endl;
+        spdlog::error("Error clearing renderer.");
         return;
     }
-
-    SDL_Rect player = { 10, 10, 20, 20 };
-    SDL_SetRenderDrawColor(rd, 255, 255, 255, 255);
-    SDL_RenderFillRect(rd, &player);
 
     SDL_RenderPresent(rd);
 }
@@ -98,5 +110,5 @@ void Game::Destroy() {
     SDL_DestroyWindow(window);
     SDL_Quit();
 
-    std::cout << "Game destroyed." << std::endl;
+    spdlog::info("Game destroyed.");
 }

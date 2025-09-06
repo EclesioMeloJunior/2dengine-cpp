@@ -3,6 +3,7 @@ project(Twodengine VERSION 0.1)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED true)
+set(ASSETS_BASE_PATH "${CMAKE_SOURCE_DIR}/assets")
 
 link_directories(/opt/homebrew/lib)
 include_directories(/opt/homebrew/include/SDL2)
